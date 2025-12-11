@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic Sentence Architect</title>
+    <style>
+        :root {
+            /* Navy Blue Palette */
+            --bg-gradient-start: #0f172a; /* Slate 900 */
+            --bg-gradient-end: #1e3a8a;   /* Blue 900 (Navy) */
+            --container-bg: #ffffff;
+            --box-bg: #eef4ff;            /* Pale Blue for fields */
+            --box-border: #bfdbfe;        /* Lighter blue border */
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --accent-color: #2563eb;      /* Bright Blue for buttons */
+            --accent-hover: #1d4ed8;
+            --danger-color: #ef4444;      /* Red for Reset */
+            --success-color: #0f766e;     /* Teal for Feedback (Professional) */
+            --wild-card-color: #7c3aed;   /* Purple for Wild Card mode */
+            --custom-block-color: #06b6d4; /* Cyan for user inputs */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        .app-container {
+            background-color: var(--container-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--bg-gradient-end);
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .purpose-blurb {
+            font-size: 0.95rem;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0.8rem auto 0;
+            line-height: 1.5;
+        }
+
+        .instructions {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .instructions strong {
+            color: var(--bg-gradient-end);
+        }
+
+        /* Input Section */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--box-border);
+            background-color: var(--box-bg);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Slider Controls */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .slider-container {
+            flex: 2;
+            min-width: 280px;
+            padding: 0 10px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Custom Slider Styling */
+        input[type=range] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: transparent;
+            margin: 10px 0;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 6px;
+            border: 1px solid #94a3b8;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: grab;
+            -webkit-appearance: none;
+            margin-top: -10px; /* Centers thumb on track */
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            border: 3px solid white;
+            transition: transform 0.1s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.1);
+            cursor: grabbing;
+        }
+
+        .slider-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 700;
+            padding: 0 5px; /* Align text with thumb center */
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .generate-btn {
+            background-color: var(--accent-color);
+            color: white;
+            flex-grow: 2;
+        }
+        .generate-btn:hover { background-color: var(--accent-hover); }
+
+        .reset-btn {
+            background-color: white;
+            color: var(--danger-color);
+            border: 2px solid var(--danger-color);
+            flex-grow: 1;
+        }
+        .reset-btn:hover { background-color: #fef2f2; }
+
+        .feedback-btn {
+            background-color: var(--success-color);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            display: none; /* Hidden until needed */
+        }
+        .feedback-btn:hover { background-color: #0d5e58; }
+
+        /* Workspace Area */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+
+        .area-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Custom Input Bar */
+        .custom-input-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .custom-input-bar input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .custom-input-bar input:focus {
+            outline: none;
+            border-color: var(--custom-block-color);
+        }
+
+        .add-custom-btn {
+            background-color: var(--custom-block-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .add-custom-btn:hover { background-color: #0891b2; }
+
+        /* Drag Containers */
+        .block-container {
+            min-height: 120px;
+            background-color: var(--box-bg);
+            border: 2px dashed var(--box-border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-start;
+            align-content: flex-start;
+            transition: background-color 0.3s;
+        }
+
+        .block-container.drop-active {
+            background-color: #dbeafe;
+            border-color: var(--accent-color);
+        }
+
+        /* The Blocks */
+        .word-block {
+            background-color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #ccc;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .word-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .word-block.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        /* Specific Block Colors */
+        .block-subject { border-left-color: #ef4444; color: #7f1d1d; background: #fef2f2; }
+        .block-verb { border-left-color: #f59e0b; color: #78350f; background: #fffbeb; }
+        .block-object { border-left-color: #10b981; color: #064e3b; background: #ecfdf5; }
+        .block-theme { border-left-color: #8b5cf6; color: #4c1d95; background: #f5f3ff; }
+        .block-context { border-left-color: #ec4899; color: #831843; background: #fdf2f8; }
+        .block-wild { border-left-color: var(--wild-card-color); color: #4c1d95; background: #f3e8ff; border: 1px solid #d8b4fe; border-left-width: 5px; }
+        .block-custom { border-left-color: var(--custom-block-color); color: #0e7490; background: #ecfeff; border-left-width: 5px; }
+
+        /* Feedback Display */
+        .feedback-display {
+            display: none;
+            background-color: #f1f5f9; /* Neutral Slate */
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 0;
+            margin-top: 15px;
+            animation: fadeIn 0.5s ease;
+            overflow: hidden;
+        }
+
+        .feedback-header {
+            background-color: #334155;
+            color: white;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .feedback-content {
+            padding: 20px;
+            color: #334155;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .feedback-section {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+        .feedback-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .feedback-label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .challenge-box {
+            background-color: #e0f2fe; /* Light Blue */
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .challenge-status-success {
+            color: #15803d;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 20px;
+        }
+        
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            .app-container { padding: 1rem; }
+            h1 { font-size: 1.8rem; }
+            .controls-row { flex-direction: column; align-items: stretch; }
+            .button-group { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Topic Sentence Architect</h1>
+        <div class="subtitle">
+            Transform your raw ideas into structured, academic building blocks.
+        </div>
+        <p class="purpose-blurb">
+            This app is designed to expand your writing toolkit. Input a draft sentence to generate alternative words and phrases, use the slider to control the level of sophistication, and experiment with different combinations to gain total control over your statements.
+        </p>
+    </header>
+
+    <div class="instructions">
+        <strong>How it works:</strong>
+        <ol style="margin: 0.5rem 0 0 1.2rem; padding: 0;">
+            <li><strong>Input:</strong> Type your draft idea or partial sentence below.</li>
+            <li><strong>Customize:</strong> Slide to choose complexity (2 variations up to Wild Card).</li>
+            <li><strong>Add Own Words:</strong> Use the input box above Component Options to add your own blocks.</li>
+            <li><strong>Assemble:</strong> Drag blocks into the Assembly Zone.</li>
+            <li><strong>Feedback:</strong> Get instant AI analysis on your constructed sentence.</li>
+        </ol>
+    </div>
+
+    <div class="input-section">
+        <label for="sentenceInput">Your Draft Sentence:</label>
+        <textarea id="sentenceInput" placeholder="e.g., The poem is about nature and how it is powerful..."></textarea>
+        
+        <div class="controls-row">
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Variation Depth</span>
+                    <span id="sliderValueDisplay" style="color: var(--accent-color);">3 Variations</span>
+                </div>
+                <input type="range" id="variationSlider" min="2" max="6" value="3" step="1" list="steplist">
+                <datalist id="steplist">
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                </datalist>
+                <div class="slider-steps">
+                    <span style="flex:1; text-align: left;">2</span>
+                    <span style="flex:1; text-align: center; padding-right:10px;">3</span>
+                    <span style="flex:1; text-align: center;">4</span>
+                    <span style="flex:1; text-align: center; padding-left:10px;">5</span>
+                    <span style="flex:1; text-align: right; color: var(--wild-card-color);">WILD</span>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn reset-btn" onclick="resetApp()">Reset</button>
+                <button class="btn generate-btn" onclick="processSentence()">Deconstruct</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="loadingIndicator">
+        <div class="spinner"></div>
+        <span>Analyzing text structure & generating variations...</span>
+    </div>
+
+    <div class="workspace">
+        <div>
+            <div class="area-title">
+                Component Options 
+                <span style="font-weight:400; color:#94a3b8;">Select the best fit</span>
+            </div>
+            
+            <!-- NEW CUSTOM INPUT BAR -->
+            <div class="custom-input-bar">
+                <input type="text" id="customBlockInput" placeholder="Add your own word or phrase here...">
+                <button class="add-custom-btn" onclick="addCustomBlock()">Add +</button>
+            </div>
+
+            <div class="block-container" id="sourceContainer">
+                <div style="color: #94a3b8; font-style: italic; width: 100%; text-align: center;">Waiting for input...</div>
+            </div>
+        </div>
+
+        <div>
+            <div class="area-title">
+                Assembly Zone 
+                <span style="font-weight:400; color:#94a3b8;">Drag here to build</span>
+            </div>
+            <div class="block-container" id="targetContainer"></div>
+            
+            <button class="btn feedback-btn" id="feedbackBtn" onclick="generateFeedback()">
+                Get Instant Feedback
+            </button>
+
+            <div class="feedback-display" id="feedbackDisplay">
+                <div class="feedback-header">
+                    <span>Automated Writing Coach</span>
+                    <span style="font-weight:400; font-size:0.8rem; opacity:0.8;">Analysis Report</span>
+                </div>
+                <div class="feedback-content" id="feedbackText"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- UI UPDATES ---
+    const slider = document.getElementById('variationSlider');
+    const display = document.getElementById('sliderValueDisplay');
+    
+    // Global state to track the user's current challenge
+    let activeChallenge = null;
+
+    slider.addEventListener('input', function() {
+        if (this.value == 6) {
+            display.textContent = "WILD CARD MODE";
+            display.style.color = "var(--wild-card-color)";
+        } else {
+            display.textContent = this.value + " Variations";
+            display.style.color = "var(--accent-color)";
+        }
+    });
+
+    // --- NUANCED DATA BANKS ---
+    const keywords = {
+        war: ["war", "soldier", "fight", "gun", "battle", "trench", "blood", "death", "kill", "owen", "sassoon", "conflict", "combat", "ptsd", "shell", "shock", "propaganda"],
+        love: ["love", "heart", "kiss", "romance", "wife", "husband", "lover", "passion", "desire", "affection", "relationship", "sonnet", "unrequited", "longing"],
+        nature: ["nature", "tree", "flower", "sky", "sun", "wind", "storm", "season", "spring", "winter", "wordsworth", "keats", "pastoral", "sublime", "environment", "landscape"],
+        power: ["power", "king", "queen", "ruler", "leader", "boss", "control", "rule", "statue", "ozymandias", "shelley", "dictator", "tyrant", "empire", "command"],
+        identity: ["identity", "self", "who", "am", "culture", "race", "gender", "person", "individual", "society", "belonging", "outsider", "immigrant", "diaspora", "roots"]
+    };
+
+    const wordBanks = {
+        war: {
+            subjects: ["The soldier", "The speaker", "The combatant", "The disillusioned youth", "The sacrificial lamb", "The collective voice of the fallen"],
+            verbs: ["hates", "fights", "condemns", "critiques", "excoriates", "delineates"],
+            objects: ["the war", "the fighting", "the brutal reality", "the futility", "the grotesque nature", "the visceral horror"],
+            contexts: ["in the trenches", "in battle", "of armed conflict", "of trench warfare", "amidst the carnage", "within the theatre of war"],
+            themes: ["to show it is bad", "to stop lies", "to challenge propaganda", "to reveal the truth", "to dismantle jingoistic rhetoric", "to expose the 'Old Lie'"]
+        },
+        love: {
+            subjects: ["The lover", "The persona", "The admirer", "The ardent suitor", "The melancholic voice", "The devoted partner"],
+            verbs: ["loves", "misses", "explores", "laments", "idealizes", "immortalizes"],
+            objects: ["her beauty", "his feelings", "unrequited affection", "the pain of loss", "ephemeral beauty", "spiritual transcendence"],
+            contexts: ["in the poem", "in his heart", "through sensory imagery", "via natural metaphor", "within the sonnet form", "through a metaphysical conceit"],
+            themes: ["to show love", "to show sadness", "emphasizing isolation", "highlighting devotion", "exploring the duality of passion", "affirming the permanence of art"]
+        },
+        nature: {
+            subjects: ["The poet", "The writer", "The observer", "The Romantic voice", "The pantheist figure", "The solitary wanderer"],
+            verbs: ["likes", "shows", "illustrates", "juxtaposes", "sanctifies", "personifies"],
+            objects: ["the trees", "nature", "the sublime power", "the tranquility", "the restorative power", "the transcendental force"],
+            contexts: ["in the world", "outside", "of the natural world", "of the pastoral scene", "amidst industrialization", "against the urban sprawl"],
+            themes: ["to show peace", "to connect us", "to suggest spiritual connection", "to critique modernity", "to evoke the sublime", "to advocate for preservation"]
+        },
+        power: {
+            subjects: ["The king", "The narrator", "The traveler", "The tyrant", "The fallen monarch", "The symbol of hubris"],
+            verbs: ["rules", "mocks", "undermines", "satirizes", "subverts", "ironizes"],
+            objects: ["his power", "the statue", "the arrogance", "the transient nature", "the hubris", "the inevitability of decay"],
+            contexts: ["in the desert", "in the land", "of political power", "of absolute rule", "within the antique land", "through the ruined visage"],
+            themes: ["to show pride", "to show time", "to reveal human hubris", "to warn dictators", "to expose the fallacy of permanence", "to comment on political legacy"]
+        },
+        identity: {
+            subjects: ["The person", "The writer", "The protagonist", "The immigrant", "The marginalized voice", "The hybrid self"],
+            verbs: ["asks", "looks at", "struggles with", "reconstructs", "interrogates", "navigates"],
+            objects: ["who they are", "their life", "a fragmented self", "cultural heritage", "liminal spaces", "diasporic experience"],
+            contexts: ["in the country", "in society", "within a hostile society", "between two cultures", "across generational divides", "within the post-colonial landscape"],
+            themes: ["to find themselves", "to show difference", "to affirm individuality", "to challenge stereotypes", "to reclaim agency", "to explore fluidity"]
+        },
+        default: {
+            subjects: ["The author", "The text", "The narrative voice", "The architect of the text", "The literary construct", "The omniscient narrator"],
+            verbs: ["uses", "says", "employs", "utilizes", "orchestrates", "manipulates"],
+            objects: ["words", "ideas", "contrast", "symbolism", "narrative tension", "allegorical meaning"],
+            contexts: ["in the story", "in the book", "within the narrative", "throughout the text", "via the structural framework", "embedded in the subtext"],
+            themes: ["to make us think", "to show meaning", "to critique societal norms", "to evoke empathy", "to challenge the reader's perspective", "to illuminate the human condition"]
+        },
+        wildcards: [
+            "paradoxically", "furthermore", "consequently", "nevertheless", "inexorably", 
+            "metaphorically", "symbolically", "ironically", "ultimately", "ostensibly",
+            "the juxtaposition of", "the dichotomy between", "a myriad of", "the verisimilitude of"
+        ]
+    };
+
+    // --- MAIN LOGIC ---
+    
+    function detectTheme(input) {
+        let scores = { war: 0, love: 0, nature: 0, power: 0, identity: 0 };
+        const words = input.toLowerCase().split(/\s+/);
+
+        words.forEach(word => {
+            const cleanWord = word.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            for (const [theme, list] of Object.entries(keywords)) {
+                if (list.includes(cleanWord)) {
+                    scores[theme]++;
+                }
+            }
+        });
+
+        let maxScore = 0;
+        let bestTheme = 'default';
+
+        for (const [theme, score] of Object.entries(scores)) {
+            if (score > maxScore) {
+                maxScore = score;
+                bestTheme = theme;
+            }
+        }
+
+        return maxScore > 0 ? wordBanks[bestTheme] : wordBanks.default;
+    }
+
+    function processSentence() {
+        const input = document.getElementById('sentenceInput').value;
+        const sliderValue = parseInt(document.getElementById('variationSlider').value);
+        const sourceContainer = document.getElementById('sourceContainer');
+        const targetContainer = document.getElementById('targetContainer');
+        const loading = document.getElementById('loadingIndicator');
+        const btn = document.querySelector('.generate-btn');
+        const feedbackBtn = document.getElementById('feedbackBtn');
+        const feedbackDisplay = document.getElementById('feedbackDisplay');
+
+        if (!input.trim()) {
+            alert("Please enter a sentence first.");
+            return;
+        }
+
+        // UI Reset for generation
+        sourceContainer.innerHTML = '';
+        targetContainer.innerHTML = '';
+        feedbackBtn.style.display = 'none';
+        feedbackDisplay.style.display = 'none';
+        activeChallenge = null; // Reset challenge on new generation
+        btn.disabled = true;
+        loading.style.display = 'block';
+
+        setTimeout(() => {
+            loading.style.display = 'none';
+            btn.disabled = false;
+            
+            const selectedTheme = detectTheme(input);
+            const limit = (sliderValue === 6) ? 6 : sliderValue;
+
+            generateBlockGroup(selectedTheme.subjects, "subject", limit, sourceContainer);
+            generateBlockGroup(selectedTheme.verbs, "verb", limit, sourceContainer);
+            generateBlockGroup(selectedTheme.objects, "object", limit, sourceContainer);
+            generateBlockGroup(selectedTheme.contexts, "context", limit, sourceContainer);
+            generateBlockGroup(selectedTheme.themes, "theme", limit, sourceContainer);
+
+            if (sliderValue === 6) {
+                const shuffled = wordBanks.wildcards.sort(() => 0.5 - Math.random());
+                const selectedWilds = shuffled.slice(0, 4);
+                selectedWilds.forEach(text => {
+                    createBlock(text, "wild", sourceContainer, 5); 
+                });
+            }
+            
+            feedbackBtn.style.display = 'block';
+
+        }, 800); 
+    }
+
+    function generateBlockGroup(dataArray, type, count, container) {
+        const safeCount = Math.min(count, dataArray.length);
+        for (let i = 0; i < safeCount; i++) {
+            createBlock(dataArray[i], type, container, i);
+        }
+    }
+
+    function createBlock(text, type, container, level) {
+        const el = document.createElement('div');
+        el.className = `word-block block-${type}`;
+        el.draggable = true;
+        el.textContent = text;
+        
+        el.dataset.type = type;
+        el.dataset.level = level; 
+        
+        el.addEventListener('dragstart', handleDragStart);
+        el.addEventListener('dragend', handleDragEnd);
+        
+        container.appendChild(el);
+    }
+
+    // --- CUSTOM BLOCK LOGIC ---
+    
+    function addCustomBlock() {
+        const input = document.getElementById('customBlockInput');
+        const text = input.value.trim();
+        const sourceContainer = document.getElementById('sourceContainer');
+        const feedbackBtn = document.getElementById('feedbackBtn');
+
+        if (text) {
+            // Remove "Waiting for input" placeholder if it exists
+            if (sourceContainer.children.length > 0 && sourceContainer.children[0].style.fontStyle === 'italic') {
+                sourceContainer.innerHTML = '';
+            }
+            
+            // Create custom block (Level 3 assigned arbitrarily as medium complexity)
+            createBlock(text, "custom", sourceContainer, 3);
+            input.value = '';
+            
+            // Ensure feedback button is visible if we are adding blocks manually
+            feedbackBtn.style.display = 'block';
+        }
+    }
+
+    // Allow Enter key to submit custom block
+    document.getElementById('customBlockInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            addCustomBlock();
+        }
+    });
+
+    function resetApp() {
+        document.getElementById('sentenceInput').value = '';
+        document.getElementById('customBlockInput').value = '';
+        document.getElementById('sourceContainer').innerHTML = '<div style="color: #94a3b8; font-style: italic; width: 100%; text-align: center;">Waiting for input...</div>';
+        document.getElementById('targetContainer').innerHTML = '';
+        document.getElementById('variationSlider').value = 3;
+        document.getElementById('sliderValueDisplay').textContent = "3 Variations";
+        document.getElementById('sliderValueDisplay').style.color = "var(--accent-color)";
+        document.getElementById('feedbackBtn').style.display = 'none';
+        document.getElementById('feedbackDisplay').style.display = 'none';
+        activeChallenge = null;
+    }
+
+    // --- FEEDBACK LOGIC (REFINED) ---
+
+    function generateFeedback() {
+        const targetContainer = document.getElementById('targetContainer');
+        const blocks = targetContainer.querySelectorAll('.word-block');
+        const feedbackDisplay = document.getElementById('feedbackDisplay');
+        const feedbackText = document.getElementById('feedbackText');
+
+        if (blocks.length === 0) {
+            alert("Please drag some blocks into the Assembly Zone first.");
+            return;
+        }
+
+        let types = { subject: 0, verb: 0, object: 0, context: 0, theme: 0, wild: 0, custom: 0 };
+        let totalLevel = 0;
+        let count = 0;
+
+        blocks.forEach(block => {
+            const type = block.dataset.type;
+            const level = parseInt(block.dataset.level);
+            if (types[type] !== undefined) types[type]++;
+            totalLevel += level;
+            count++;
+        });
+
+        const avgLevel = count > 0 ? totalLevel / count : 0;
+        let html = "";
+
+        // --- Section 1: Syntactical Analysis ---
+        html += `<div class="feedback-section"><span class="feedback-label">Syntactical Arrangement</span>`;
+        if (types.subject > 0 && types.verb > 0 && types.object > 0) {
+            html += "The construction demonstrates a standard Subject-Verb-Object syntactical arrangement, providing a clear and definitive statement.";
+        } else if (types.custom > 2) {
+            html += "The sentence relies heavily on user-generated lexicon. Ensure that these custom components maintain grammatical cohesion with standard sentence structures.";
+        } else {
+            html += "The current assembly lacks a definitive independent clause. For academic clarity, ensure the presence of a distinct Subject, Verb, and Object.";
+        }
+        html += `</div>`;
+
+        // --- Section 2: Lexical Analysis ---
+        html += `<div class="feedback-section"><span class="feedback-label">Lexical Sophistication</span>`;
+        if (avgLevel > 3.5) {
+            html += "The lexical choices demonstrate a sophisticated academic register suitable for high-level analysis. The terminology is precise and evocative.";
+        } else if (avgLevel > 1.5) {
+            html += "The vocabulary is functional and clear. To elevate the register, consider substituting standard verbs with more analytical alternatives provided in the higher variation settings.";
+        } else {
+            html += "The language is direct but simplistic. To achieve a higher academic band, utilize the variation slider to access more complex terminology.";
+        }
+        
+        if (types.wild > 0) {
+            html += " <br><br>The inclusion of a transitional phrase (Wild Card) enhances the logical flow and cohesion of the argument.";
+        }
+        html += `</div>`;
+
+        // --- Section 3: Challenge Logic ---
+        html += `<div class="feedback-section"><span class="feedback-label">Challenge Status</span>`;
+        
+        let challengeMet = false;
+        let successMsg = "";
+
+        // Check if previous challenge was met
+        if (activeChallenge) {
+            if (activeChallenge === 'theme' && types.theme > 0) {
+                challengeMet = true;
+                successMsg = "Challenge Complete: Thematic outcome successfully integrated.";
+            } else if (activeChallenge === 'wild' && types.wild > 0) {
+                challengeMet = true;
+                successMsg = "Challenge Complete: Complex connective successfully applied.";
+            } else if (activeChallenge === 'context' && types.context > 0) {
+                challengeMet = true;
+                successMsg = "Challenge Complete: Contextual framing successfully added.";
+            } else if (activeChallenge === 'custom' && types.custom > 0) {
+                challengeMet = true;
+                successMsg = "Challenge Complete: Custom vocabulary successfully integrated.";
+            } else if (activeChallenge === 'complex' && count > 5) {
+                challengeMet = true;
+                successMsg = "Challenge Complete: Sentence complexity increased.";
+            }
+        }
+
+        if (challengeMet) {
+            html += `<span class="challenge-status-success">${successMsg}</span>`;
+            activeChallenge = null; // Reset so we generate a new one
+        } else if (activeChallenge) {
+            html += `<span>Current challenge pending. See below.</span>`;
+        }
+
+        // Generate NEW Challenge if none is active or previous was met
+        let newChallengeText = "";
+        
+        if (!activeChallenge) {
+            if (types.theme === 0) {
+                activeChallenge = 'theme';
+                newChallengeText = "Extend your analysis by integrating a 'Theme' block (Purple) to explain the author's ultimate purpose.";
+            } else if (types.context === 0) {
+                activeChallenge = 'context';
+                newChallengeText = "Provide necessary background by adding a 'Context' block (Pink) to situate the argument.";
+            } else if (types.wild === 0) {
+                activeChallenge = 'wild';
+                newChallengeText = "Elevate the sentence structure by employing a 'Wild Card' block to create a complex or compound sentence.";
+            } else if (types.custom === 0) {
+                activeChallenge = 'custom';
+                newChallengeText = "Demonstrate specific knowledge by typing and adding a specific literary technique into the Custom Input box.";
+            } else {
+                activeChallenge = 'complex';
+                newChallengeText = "Expand the sentence further by combining multiple clauses to create a nuanced, multi-layered argument.";
+            }
+        } else {
+            // Repeat existing challenge if not met
+             if (activeChallenge === 'theme') newChallengeText = "Extend your analysis by integrating a 'Theme' block (Purple).";
+             else if (activeChallenge === 'context') newChallengeText = "Provide necessary background by adding a 'Context' block (Pink).";
+             else if (activeChallenge === 'wild') newChallengeText = "Elevate the sentence structure by employing a 'Wild Card' block.";
+             else if (activeChallenge === 'custom') newChallengeText = "Demonstrate specific knowledge by adding a custom literary technique.";
+             else if (activeChallenge === 'complex') newChallengeText = "Expand the sentence further by combining multiple clauses.";
+        }
+
+        html += `<div class="challenge-box"><strong>CHALLENGE:</strong> ${newChallengeText}</div>`;
+        html += `</div>`;
+
+        feedbackText.innerHTML = html;
+        feedbackDisplay.style.display = 'block';
+    }
+
+    // --- DRAG AND DROP LOGIC ---
+
+    const containers = document.querySelectorAll('.block-container');
+
+    containers.forEach(container => {
+        container.addEventListener('dragover', e => {
+            e.preventDefault();
+            container.classList.add('drop-active');
+            
+            const afterElement = getDragAfterElement(container, e.clientY, e.clientX);
+            const draggable = document.querySelector('.dragging');
+            
+            if (draggable) {
+                if (afterElement == null) {
+                    container.appendChild(draggable);
+                } else {
+                    container.insertBefore(draggable, afterElement);
+                }
+            }
+        });
+
+        container.addEventListener('dragleave', e => {
+            if(e.relatedTarget && !container.contains(e.relatedTarget)) {
+                container.classList.remove('drop-active');
+            }
+        });
+
+        container.addEventListener('drop', e => {
+            e.preventDefault();
+            container.classList.remove('drop-active');
+        });
+    });
+
+    function handleDragStart(e) {
+        this.classList.add('dragging');
+    }
+
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+        document.querySelectorAll('.block-container').forEach(c => c.classList.remove('drop-active'));
+    }
+
+    function getDragAfterElement(container, y, x) {
+        const draggableElements = [...container.querySelectorAll('.word-block:not(.dragging)')];
+
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offsetX = x - box.left - box.width / 2;
+            
+            if (offsetX < 0 && offsetX > closest.offset && Math.abs(y - (box.top + box.height/2)) < 50) {
+                return { offset: offsetX, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+</script>
+
+</body>
+</html>
